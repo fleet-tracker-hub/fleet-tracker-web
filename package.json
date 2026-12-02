@@ -4,17 +4,28 @@
   "license": "MIT",
   "scripts": {},
   "private": true,
-  "dependencies": {},
   "devDependencies": {
+    "@module-federation/vite": "^1.15.5",
     "@nx/js": "24.1.0",
+    "@nx/react": "^24.1.0",
+    "@nx/vite": "24.1.0",
     "@swc/helpers": "~0.5.18",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^6.0.2",
     "nx": "24.1.0",
     "prettier": "~3.6.2",
     "tslib": "^2.3.0",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "vite": "^8.0.13"
   },
   "packageManager": "npm@12.2.2",
   "workspaces": [
     "packages/*"
-  ]
+  ],
+  "dependencies": {
+    "@module-federation/runtime": "^2.4.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
 }
