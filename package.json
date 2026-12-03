@@ -2,7 +2,9 @@
   "name": "@fleet-tracker-web/source",
   "version": "0.0.0",
   "license": "MIT",
-  "scripts": {},
+  "scripts": {
+    "dev:staff": "npx nx run-many -t serve -p dispatch map staff-host"
+  },
   "private": true,
   "devDependencies": {
     "@babel/core": "^7.14.5",
