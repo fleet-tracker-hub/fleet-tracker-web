@@ -16,6 +16,10 @@
     "skipLibCheck": true,
     "strict": true,
     "target": "es2022",
-    "customConditions": ["@fleet-tracker-web/source"]
+    "customConditions": ["@fleet-tracker-web/source"],
+    "paths": {
+      "@fleet-tracker-web/shared-data-access": ["libs/shared/data-access/src/index.ts"],
+      "@fleet-tracker-web/shared-ui": ["libs/shared/ui/src/index.ts"]
+    }
   }
 }

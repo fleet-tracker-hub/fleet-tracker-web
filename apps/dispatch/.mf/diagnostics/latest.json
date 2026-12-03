@@ -1,0 +1,10 @@
+{
+  "latestErrorEvent": {
+    "code": "TYPE-001",
+    "message": "Failed to generate type declaration. Execute the below cmd to reproduce and fix the error. #TYPE-001\nargs: {\"cmd\":\"/Users/brianevans/.nvm/versions/node/v22.19.0/bin/node /Users/brianevans/projects/03_Showcase/fleet-tracker-web/node_modules/typescript/bin/tsc --project /Users/brianevans/projects/03_Showcase/fleet-tracker-web/apps/dispatch/node_modules/.federation/tsconfig.34ff82fe83e79a08bc1d9c9cdd3c64a0.json\"}\nView the docs to see how to solve: https://module-federation.io/guide/troubleshooting/type#type-001",
+    "args": {
+      "cmd": "/Users/brianevans/.nvm/versions/node/v22.19.0/bin/node /Users/brianevans/projects/03_Showcase/fleet-tracker-web/node_modules/typescript/bin/tsc --project /Users/brianevans/projects/03_Showcase/fleet-tracker-web/apps/dispatch/node_modules/.federation/tsconfig.34ff82fe83e79a08bc1d9c9cdd3c64a0.json"
+    },
+    "timestamp": 1796316207985
+  }
+}
