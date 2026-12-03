@@ -1,25 +1,33 @@
-import { useEffect, useState } from 'react';
-import { Badge, Button, Group, Loader, Paper, Table, Text, Title } from '@mantine/core';
-import { getShipments, type Shipment } from '@fleet-tracker-web/data-access';
+import { useState } from 'react';
+import { Alert, Button, Group, Loader, Paper, Table, Text } from '@mantine/core';
+import type { Shipment } from '@fleet-tracker-web/data-access';
+import { AssignDrawer } from './AssignDrawer';
 
-export function QueuePage() {
-    const [rows, setRows] = useState<Shipment[] | null>(null);
-    const [error, setError] = useState<string | null>(null);
+interface Props {
+    rows: Shipment[] | null;
+    error: string | null;
+    onRetry: () => void;
+    onChanged: () => void;
+}
 
-    useEffect(() => {
-        getShipments('unassigned').then(setRows).catch((e) => setError(String(e)));
-    }, []);
+export function QueuePage({ rows, error, onRetry, onChanged }: Props) {
+    const [selected, setSelected] = useState<Shipment | null>(null);
 
-    if (error) return <Text c="red">Couldn't load shipments: {error}</Text>;
+    if (error) {
+        return (
+            <Alert color="red" title="Couldn't load shipments">
+                <Group justify="space-between">
+                    <Text size="sm">{error}</Text>
+                    <Button size="xs" variant="light" onClick={onRetry}>Retry</Button>
+                </Group>
+            </Alert>
+        );
+    }
     if (!rows) return <Group justify="center" p="xl"><Loader /></Group>;
     if (rows.length === 0) return <Text c="dimmed" p="xl">No unassigned shipments right now.</Text>;
 
     return (
         <Paper withBorder p="md">
-            <Group justify="space-between" mb="md">
-                <Title order={3}>Unassigned queue</Title>
-                <Badge variant="light">{rows.length} waiting</Badge>
-            </Group>
             <Table striped highlightOnHover verticalSpacing="sm">
                 <Table.Thead>
                     <Table.Tr>
@@ -40,12 +48,13 @@ export function QueuePage() {
                             <Table.Td>{s.windowStart}–{s.windowEnd}</Table.Td>
                             <Table.Td c="dimmed">{s.notes ?? '—'}</Table.Td>
                             <Table.Td>
-                                <Button size="xs" disabled>Assign</Button>
+                                <Button size="xs" onClick={() => setSelected(s)}>Assign</Button>
                             </Table.Td>
                         </Table.Tr>
                     ))}
                 </Table.Tbody>
             </Table>
+            <AssignDrawer shipment={selected} onClose={() => setSelected(null)} onAssigned={onChanged} />
         </Paper>
     );
 }

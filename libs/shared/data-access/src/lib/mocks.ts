@@ -1,4 +1,4 @@
-import type { Address, Driver, Shipment, Vehicle, AssignmentRequest } from './types';
+import type { Address, Driver, Shipment, Vehicle, AssignmentRequest } from './types.js';
 
 // Example data only — not real addresses or people.
 const addr = (line1: string, city: string, postalCode: string): Address => ({
