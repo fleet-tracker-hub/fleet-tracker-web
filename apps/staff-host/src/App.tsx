@@ -1,5 +1,7 @@
-import { Component, Suspense, type ReactNode } from 'react';
+import { Component, Suspense, useState, type ReactNode } from 'react';
 import { lazyProvider } from './mf';
+import { AppShell, Group, SegmentedControl, Title } from '@mantine/core';
+import { AppProviders } from '@fleet-tracker-web/ui';
 
 // ProviderBoundary catches the lazy() rejection that fires when a provider's
 // remoteEntry.js can't be fetched (provider not running, network error,
@@ -33,17 +35,32 @@ class ProviderBoundary extends Component<
   }
 }
 
-const ProviderMyProvider = lazyProvider('my-provider', 'App');
-
+const DispatchRemote = lazyProvider('dispatch', 'Dispatch');
+const MapRemote = lazyProvider('map', 'App');
 export function App() {
-  return (
-    <main>
-      <h1>staff-host</h1>
-      <ProviderBoundary name="my-provider">
-        <ProviderMyProvider />
-      </ProviderBoundary>
-    </main>
-  );
+    const [view, setView] = useState('dispatch');
+    return (
+        <AppProviders>
+            <AppShell header={{ height: 56 }} padding="md">
+                <AppShell.Header>
+                    <Group h="100%" px="md" justify="space-between">
+                        <Title order={4}>Peach Line Courier · Staff</Title>
+                        <SegmentedControl
+                            value={view}
+                            onChange={setView}
+                            data={[{ label: 'Dispatch', value: 'dispatch' }, { label: 'Map', value: 'map' }]}
+                        />
+                    </Group>
+                </AppShell.Header>
+                <AppShell.Main>
+                    {view === 'dispatch' ? (
+                        <ProviderBoundary name="dispatch"><DispatchRemote /></ProviderBoundary>
+                    ) : (
+                        <ProviderBoundary name="map"><MapRemote /></ProviderBoundary>
+                    )}
+                </AppShell.Main>
+            </AppShell>
+        </AppProviders>
+    );
 }
-
 export default App;

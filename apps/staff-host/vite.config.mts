@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import { federation } from '@module-federation/vite';
 import { nxReadySignal } from '@nx/vite/plugins/nx-ready-signal.plugin';
 
-const PORT = 5100;
+const PORT = 5200;
 
 export default defineConfig({
   server: {
@@ -21,6 +21,9 @@ export default defineConfig({
       shared: {
         react: { singleton: true },
         'react-dom': { singleton: true },
+        '@mantine/core': { singleton: true },
+        '@mantine/hooks': { singleton: true },
+        '@mantine/notifications': { singleton: true },
       },
     }),
     react(),

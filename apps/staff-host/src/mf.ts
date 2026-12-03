@@ -7,11 +7,8 @@ import { registerRemotes, loadRemote } from '@module-federation/runtime';
 // must match the provider's federation `name`; `alias` is the key you pass to
 // loadRemote()/lazyProvider().
 const PROVIDERS: Array<{ alias: string; name: string; entry: string }> = [
-  {
-    alias: 'my-provider',
-    name: 'my_provider',
-    entry: 'http://localhost:5101/remoteEntry.js',
-  },
+  { alias: 'dispatch', name: 'dispatch', entry: 'http://localhost:5201/remoteEntry.js' },
+  { alias: 'map', name: 'map', entry: 'http://localhost:5202/remoteEntry.js' },
 ];
 
 // `type: 'module'` is required because the providers in this workspace are
