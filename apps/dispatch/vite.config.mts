@@ -19,6 +19,7 @@ export default defineConfig({
   plugins: [
     federation({
       name: 'dispatch',
+      dts: false,
       filename: 'remoteEntry.js',
       exposes: {
         './App': './src/App.tsx',

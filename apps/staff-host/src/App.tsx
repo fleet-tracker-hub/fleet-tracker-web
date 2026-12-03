@@ -38,7 +38,8 @@ class ProviderBoundary extends Component<
 const DispatchRemote = lazyProvider('dispatch', 'Dispatch');
 const MapRemote = lazyProvider('map', 'App');
 export function App() {
-    const [view, setView] = useState('dispatch');
+    const [view, setView] = useState(() => window.location.hash.slice(1) || 'dispatch');
+    const changeView = (v: string) => { window.location.hash = v; setView(v); };
     return (
         <AppProviders>
             <AppShell header={{ height: 56 }} padding="md">
@@ -47,7 +48,7 @@ export function App() {
                         <Title order={4}>Peach Line Courier · Staff</Title>
                         <SegmentedControl
                             value={view}
-                            onChange={setView}
+                            onChange={changeView}
                             data={[{ label: 'Dispatch', value: 'dispatch' }, { label: 'Map', value: 'map' }]}
                         />
                     </Group>

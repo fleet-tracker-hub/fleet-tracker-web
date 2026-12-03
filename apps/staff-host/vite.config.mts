@@ -13,9 +13,13 @@ export default defineConfig({
   },
   preview: { port: PORT, strictPort: true },
   build: { target: 'chrome89' },
+  optimizeDeps: {
+    include: ['@mantine/core', '@mantine/hooks', '@mantine/notifications'],
+  },
   plugins: [
     federation({
       name: 'staff_host',
+      dts: false,
       // No build-time `remotes:` block - the consumer registers them at
       // runtime in src/mf.ts at module load time.
       shared: {
