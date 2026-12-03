@@ -52,6 +52,7 @@
     "@mantine/notifications": "^9.8.3",
     "@module-federation/runtime": "^2.4.0",
     "@tabler/icons-react": "^3.55.0",
+    "maplibre-gl": "^6.20.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   }
