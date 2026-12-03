@@ -1,11 +1,15 @@
-// Exposed by the federation plugin as 'dispatch/App'.
-// Consumers render it lazily via `lazyProvider('dispatch', 'App')`.
+import { Container } from '@mantine/core';
+import { AppProviders } from '@fleet-tracker-web/ui';
+import { QueuePage } from './QueuePage';
+
 export function App() {
-  return (
-    <section data-testid="dispatch">
-      <h1>Hello from dispatch</h1>
-    </section>
-  );
+    return (
+        <AppProviders>
+            <Container size="lg" py="lg">
+                <QueuePage />
+            </Container>
+        </AppProviders>
+    );
 }
 
 export default App;
