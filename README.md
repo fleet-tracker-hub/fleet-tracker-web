@@ -6,3 +6,4 @@
 npm i --verbose
 npm run dev:staff
 ```
+localhost:5200
