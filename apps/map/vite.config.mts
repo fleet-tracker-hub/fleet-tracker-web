@@ -16,10 +16,14 @@ export default defineConfig({
   },
   preview: { port: PORT, strictPort: true },
   build: { target: 'chrome89' },
-  optimizeDeps: { exclude: ['maplibre-gl'] },
+  optimizeDeps: {
+    include: ['@mantine/core', '@mantine/hooks', '@mantine/notifications'],
+    exclude: ['maplibre-gl']
+  },
   plugins: [
     federation({
       name: 'map',
+      dts: false,
       filename: 'remoteEntry.js',
       exposes: {
         './App': './src/App.tsx',
