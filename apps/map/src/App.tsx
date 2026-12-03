@@ -1,10 +1,11 @@
-// Exposed by the federation plugin as 'map/App'.
-// Consumers render it lazily via `lazyProvider('map', 'App')`.
+import { AppProviders } from '@fleet-tracker-web/ui';
+import { FleetMap } from "./app/FleetMap";
+
 export function App() {
   return (
-    <section data-testid="map">
-      <h1>Hello from map</h1>
-    </section>
+      <AppProviders>
+          <FleetMap />
+      </AppProviders>
   );
 }
 

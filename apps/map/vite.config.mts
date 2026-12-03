@@ -16,12 +16,14 @@ export default defineConfig({
   },
   preview: { port: PORT, strictPort: true },
   build: { target: 'chrome89' },
+  optimizeDeps: { exclude: ['maplibre-gl'] },
   plugins: [
     federation({
       name: 'map',
       filename: 'remoteEntry.js',
       exposes: {
         './App': './src/App.tsx',
+        './Map': './src/Map.tsx',
       },
       shared: {
         react: { singleton: true },
