@@ -1,12 +1,12 @@
 import { Container } from '@mantine/core';
 import { AppProviders } from '@fleet-tracker-web/ui';
-import { QueuePage } from './QueuePage';
+import { DispatchShell } from './app/DispatchShell';
 
 export function App() {
     return (
         <AppProviders>
             <Container size="lg" py="lg">
-                <QueuePage />
+                <DispatchShell />
             </Container>
         </AppProviders>
     );
