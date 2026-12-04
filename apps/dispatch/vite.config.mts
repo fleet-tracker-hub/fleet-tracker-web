@@ -9,6 +9,7 @@ const PORT = 5201;
 
 export default defineConfig({
   server: {
+    proxy: { '/v1': 'http://localhost:18080' },
     port: PORT,
     strictPort: true,
     origin: `http://localhost:${PORT}`,
