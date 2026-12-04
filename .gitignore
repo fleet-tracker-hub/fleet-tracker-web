@@ -49,3 +49,7 @@ vitest.config.*.timestamp*
 # generated
 **/@mf-types
 **/.mf
+
+# environment files
+*.local
+.env*.local

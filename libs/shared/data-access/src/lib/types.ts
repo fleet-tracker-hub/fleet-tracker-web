@@ -15,10 +15,10 @@ export interface Shipment {
   dropoffArea: string;
   windowStart: string; // HH:mm ET
   windowEnd: string;
-  notes?: string;
+  notes?: string | null;
   status: ShipmentStatus;
-  assignedDriverId?: string;
-  assignedVehicleId?: string;
+  assignedDriverId?: string | null;
+  assignedVehicleId?: string | null;
 }
 
 export interface Driver {
