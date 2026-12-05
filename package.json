@@ -55,7 +55,9 @@
     "@module-federation/runtime": "^2.4.0",
     "@tabler/icons-react": "^3.55.0",
     "maplibre-gl": "^6.20.0",
+    "oidc-client-ts": "^3.5.0",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "react-oidc-context": "^3.3.1"
   }
 }
