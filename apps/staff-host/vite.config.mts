@@ -7,7 +7,8 @@ const PORT = 5200;
 
 export default defineConfig({
   server: {
-    proxy: { '/v1': 'http://localhost:18080' },
+    // Inside Docker, localhost is the web container itself; compose sets this to the be-api service.
+    proxy: { '/v1': process.env.API_PROXY_TARGET ?? 'http://localhost:18080' },
     port: PORT,
     strictPort: true,
     host: '127.0.0.1',

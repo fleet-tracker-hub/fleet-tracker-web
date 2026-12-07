@@ -1,0 +1,15 @@
+# Keep the build context small and keep host (macOS) artifacts out of the image.
+.git
+.github
+.vscode
+.idea
+**/node_modules
+**/dist
+.nx
+**/@mf-types
+**/.mf
+coverage
+# Personal, git-ignored env files (dev bearer etc.) never go into an image.
+**/.env*.local
+Dockerfile
+.dockerignore
