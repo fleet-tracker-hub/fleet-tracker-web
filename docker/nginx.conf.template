@@ -1,0 +1,46 @@
+# Production-style serving of the three built apps on the same ports the dev
+# servers use. staff-host registers its remotes at http://localhost:5201 and
+# :5202 (apps/staff-host/src/mf.ts), so each app gets its own port.
+#
+# Rendered by the nginx image's envsubst step; only ${API_UPSTREAM} is replaced.
+
+# Docker's embedded DNS. Resolving at request time (variable in proxy_pass)
+# means nginx still starts when the backend container is not running.
+resolver 127.0.0.11 valid=10s ipv6=off;
+
+# staff-host: the SPA shell. /v1 goes to the backend, like Vite's dev proxy.
+server {
+    listen 5200;
+    root /usr/share/nginx/html/staff-host;
+
+    location /v1/ {
+        set $api "${API_UPSTREAM}";
+        proxy_pass $api;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $remote_addr;
+    }
+
+    location / {
+        try_files $uri /index.html;
+    }
+}
+
+# Remotes are loaded cross-origin (5200 -> 5201/5202) as ES modules, which
+# requires CORS. remoteEntry.js must not be cached stale; hashed assets can be.
+server {
+    listen 5201;
+    root /usr/share/nginx/html/dispatch;
+    add_header Access-Control-Allow-Origin "*" always;
+    location = /remoteEntry.js { add_header Access-Control-Allow-Origin "*" always; add_header Cache-Control "no-cache" always; }
+    location /assets/ { add_header Access-Control-Allow-Origin "*" always; add_header Cache-Control "public, max-age=31536000, immutable" always; }
+        location ~ \.mjs$ { default_type application/javascript; add_header Access-Control-Allow-Origin "*" always; add_header Cache-Control "public, max-age=31536000, immutable" always; }
+}
+
+server {
+    listen 5202;
+    root /usr/share/nginx/html/map;
+    add_header Access-Control-Allow-Origin "*" always;
+    location = /remoteEntry.js { add_header Access-Control-Allow-Origin "*" always; add_header Cache-Control "no-cache" always; }
+    location /assets/ { add_header Access-Control-Allow-Origin "*" always; add_header Cache-Control "public, max-age=31536000, immutable" always; }
+        location ~ \.mjs$ { default_type application/javascript; add_header Access-Control-Allow-Origin "*" always; add_header Cache-Control "public, max-age=31536000, immutable" always; }
+}

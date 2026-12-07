@@ -2,10 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import type { Map as MlMap, Marker } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import { Badge, Box, Group, Paper, Stack, Text, Title } from '@mantine/core';
 import {
     getVehiclePositions, mockDrivers, mockVehicles, type VehiclePosition,
 } from '@fleet-tracker-web/data-access';
+// Built bundles can't find MapLibre's worker next to its own module, so Vite emits it as an
+// asset. Resolve it against this module (:5202), not staff-host's page (:5200).
+maplibregl.setWorkerUrl(new URL(workerUrl, import.meta.url).href);
 
 const name = (list: { id: string; name: string }[], id?: string) =>
     list.find((x) => x.id === id)?.name ?? '—';
