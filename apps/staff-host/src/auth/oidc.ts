@@ -9,16 +9,21 @@ function requireEnv(name: keyof ImportMetaEnv): string {
 
 // Public OIDC client: oidc-client-ts always does authorization code + PKCE (S256)
 // and sends no client secret, which matches FusionAuth's
-// clientAuthenticationPolicy NotRequiredWhenUsingPKCE.
+// clientAuthenticationPolicy NotRequired.
 export const oidcConfig: AuthProviderProps = {
   authority: requireEnv('VITE_OIDC_AUTHORITY'),
   client_id: requireEnv('VITE_OIDC_CLIENT_ID'),
   redirect_uri: requireEnv('VITE_OIDC_REDIRECT_URI'),
   // `profile` and `email` fill in the id_token name claims.
-  scope: 'openid profile email',
-  // No refresh token yet (no `offline_access`), so no silent renew. When the
-  // access token expires the user is signed out and signs in again.
-  automaticSilentRenew: false,
+  // `offline_access` asks FusionAuth for a refresh token. FusionAuth only issues
+  // one when the app requests this scope and the application allows refresh tokens.
+  scope: 'openid profile email offline_access',
+  // Before the access token expires, oidc-client-ts renews it with the refresh
+  // token (a plain POST to /oauth2/token, no hidden iframe), so the user stays
+  // signed in. If the renewal fails, AuthGate still signs the user out when the
+  // access token expires.
+  automaticSilentRenew: true,
+
   // Drop ?code=&state= from the address bar once the callback is processed.
   onSigninCallback: () => {
     window.history.replaceState({}, document.title, window.location.pathname);
