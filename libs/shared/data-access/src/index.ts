@@ -6,3 +6,4 @@ export {
 } from './lib/mocks.js';
 export * from './lib/freshness.js';
 export * from './lib/positions.js';
+export * from './lib/relative-time.js';
