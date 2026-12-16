@@ -30,6 +30,7 @@ export default defineConfig({
         '@mantine/core': { singleton: true },
         '@mantine/hooks': { singleton: true },
         '@mantine/notifications': { singleton: true },
+        '@tanstack/react-query': { singleton: true },
       },
     }),
     react(),
