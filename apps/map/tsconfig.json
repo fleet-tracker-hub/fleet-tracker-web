@@ -13,5 +13,13 @@
     "isolatedModules": true,
     "noEmit": true
   },
-  "include": ["src"]
+  "include": ["src"],
+  "references": [
+    {
+      "path": "../../libs/shared/data-access"
+    },
+    {
+      "path": "../../libs/shared/ui"
+    }
+  ]
 }
