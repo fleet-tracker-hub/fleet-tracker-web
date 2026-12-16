@@ -32,6 +32,7 @@ export default defineConfig({
       shared: {
         react: { singleton: true },
         'react-dom': { singleton: true },
+        '@tanstack/react-query': { singleton: true },
       },
     }),
     react(),

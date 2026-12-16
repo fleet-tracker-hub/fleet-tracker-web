@@ -1,7 +1,7 @@
 import { Component, Suspense, useState, type ReactNode } from 'react';
 import { lazyProvider } from './mf';
 import { AppShell, Group, SegmentedControl, Title } from '@mantine/core';
-import { AppProviders } from '@fleet-tracker-web/ui';
+import { AppProviders, QueryProvider } from '@fleet-tracker-web/ui';
 import { AuthGate } from './auth/AuthGate';
 import { UserMenu } from './auth/UserMenu';
 
@@ -44,28 +44,30 @@ export function App() {
     const changeView = (v: string) => { window.location.hash = v; setView(v); };
     return (
         <AppProviders>
-            <AuthGate>
-                <AppShell header={{ height: 56 }} padding="md">
-                    <AppShell.Header>
-                        <Group h="100%" px="md" justify="space-between">
-                            <Title order={4}>Peach Line Courier · Staff</Title>
-                            <SegmentedControl
-                                value={view}
-                                onChange={changeView}
-                                data={[{ label: 'Dispatch', value: 'dispatch' }, { label: 'Map', value: 'map' }]}
-                            />
-                            <UserMenu />
-                        </Group>
-                    </AppShell.Header>
-                    <AppShell.Main>
-                        {view === 'dispatch' ? (
-                            <ProviderBoundary name="dispatch"><DispatchRemote /></ProviderBoundary>
-                        ) : (
-                            <ProviderBoundary name="map"><MapRemote /></ProviderBoundary>
-                        )}
-                    </AppShell.Main>
-                </AppShell>
-            </AuthGate>
+            <QueryProvider>
+                <AuthGate>
+                    <AppShell header={{ height: 56 }} padding="md">
+                        <AppShell.Header>
+                            <Group h="100%" px="md" justify="space-between">
+                                <Title order={4}>Peach Line Courier · Staff</Title>
+                                <SegmentedControl
+                                    value={view}
+                                    onChange={changeView}
+                                    data={[{ label: 'Dispatch', value: 'dispatch' }, { label: 'Map', value: 'map' }]}
+                                />
+                                <UserMenu />
+                            </Group>
+                        </AppShell.Header>
+                        <AppShell.Main>
+                            {view === 'dispatch' ? (
+                                <ProviderBoundary name="dispatch"><DispatchRemote /></ProviderBoundary>
+                            ) : (
+                                <ProviderBoundary name="map"><MapRemote /></ProviderBoundary>
+                            )}
+                        </AppShell.Main>
+                    </AppShell>
+                </AuthGate>
+            </QueryProvider>
         </AppProviders>
     );
 }
