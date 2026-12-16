@@ -70,27 +70,84 @@ export async function assignShipment(req: AssignmentRequest): Promise<Shipment> 
   shipments = shipments.map((x) => (x.id === s.id ? updated : x));
   return updated;
 }
+
+/** FL-2 position snapshot: GET /v1/vehicles/{vehicleId}/position (api-spec examples). */
 export interface VehiclePosition {
   vehicleId: string;
+  shipmentId?: string;
+  position: {
+    lat: number;
+    lng: number;
+    headingDegrees: number;
+    speedMps: number;
+  };
+  observedAt: string; // ISO: when the vehicle reported this position
+  feedTime: string; // ISO: when the feed published it
+  ingestedAt: string; // ISO: when our backend stored it
+  source: string;
+  stale: boolean; // server's flag; the UI can also compute its own from observedAt
+  staleAfterSeconds: number;
+  staleReason?: string; // e.g. OBSERVATION_OLDER_THAN_THRESHOLD
+  /** Mock-only extra (not in the FL-2 example) so the map list can show the driver name. */
   driverId?: string;
-  lat: number;
-  lng: number;
-  updatedAt: string; // ISO
+}
+
+const secondsAgo = (s: number) => new Date(Date.now() - s * 1000).toISOString();
+
+function snapshot(
+    vehicleId: string,
+    driverId: string,
+    shipmentId: string,
+    lat: number,
+    lng: number,
+    ageSeconds = 5,
+): VehiclePosition {
+  const stale = ageSeconds > 120;
+  return {
+    vehicleId,
+    driverId,
+    shipmentId,
+    position: { lat, lng, headingDegrees: 90, speedMps: stale ? 0 : 6 },
+    observedAt: secondsAgo(ageSeconds),
+    feedTime: secondsAgo(ageSeconds - 1 > 0 ? ageSeconds - 1 : 0),
+    ingestedAt: secondsAgo(Math.max(ageSeconds - 2, 0)),
+    source: 'mock',
+    stale,
+    staleAfterSeconds: 120,
+    ...(stale ? { staleReason: 'OBSERVATION_OLDER_THAN_THRESHOLD' } : {}),
+  };
 }
 
 export const mockPositions: VehiclePosition[] = [
-  { vehicleId: 'V-01', driverId: 'D-01', lat: 33.7537, lng: -84.3863, updatedAt: new Date().toISOString() },
-  { vehicleId: 'V-02', driverId: 'D-02', lat: 33.8470, lng: -84.3630, updatedAt: new Date().toISOString() },
-  { vehicleId: 'V-04', driverId: 'D-04', lat: 33.7820, lng: -84.4110, updatedAt: new Date().toISOString() },
+  snapshot('V-01', 'D-01', 'PL-1042', 33.7537, -84.3863),
+  snapshot('V-02', 'D-02', 'PL-1043', 33.847, -84.363),
+  // Silent for 5 minutes, so PR 2 has a stale vehicle to show.
+  snapshot('V-04', 'D-04', 'PL-1044', 33.782, -84.411, 300),
 ];
+
+const staleSince = new Map<string, string>();
 
 export async function getVehiclePositions(): Promise<VehiclePosition[]> {
   await delay();
-  // jitter so markers move on refresh
-  return mockPositions.map((p) => ({
-    ...p,
-    lat: p.lat + (Math.random() - 0.5) * 0.01,
-    lng: p.lng + (Math.random() - 0.5) * 0.01,
-    updatedAt: new Date().toISOString(),
-  }));
+  // TODO: when the fleet list endpoint exists, replace the body with a real fetch.
+  return mockPositions.map((p) => {
+    if (p.stale) {
+      // A silent vehicle keeps its last observation time.
+      const observedAt = staleSince.get(p.vehicleId) ?? p.observedAt;
+      staleSince.set(p.vehicleId, observedAt);
+      return { ...p, observedAt };
+    }
+    // jitter so markers move on refresh
+    return {
+      ...p,
+      position: {
+        ...p.position,
+        lat: p.position.lat + (Math.random() - 0.5) * 0.01,
+        lng: p.position.lng + (Math.random() - 0.5) * 0.01,
+      },
+      observedAt: secondsAgo(5),
+      feedTime: secondsAgo(6),
+      ingestedAt: secondsAgo(4),
+    };
+  });
 }

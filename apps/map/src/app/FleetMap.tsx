@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import type { Map as MlMap, Marker } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import { Badge, Box, Group, Paper, Stack, Text, Title } from '@mantine/core';
 import {
-    getVehiclePositions, mockDrivers, mockVehicles, type VehiclePosition,
+    mockDrivers, mockVehicles, useVehiclePositions, type VehiclePosition,
 } from '@fleet-tracker-web/data-access';
 // Built bundles can't find MapLibre's worker next to its own module, so Vite emits it as an
 // asset. Resolve it against this module (:5202), not staff-host's page (:5200).
@@ -18,7 +18,7 @@ export function FleetMap() {
     const container = useRef<HTMLDivElement>(null);
     const map = useRef<MlMap | null>(null);
     const markers = useRef<Record<string, Marker>>({});
-    const [positions, setPositions] = useState<VehiclePosition[]>([]);
+    const { data: positions = [] } = useVehiclePositions();
 
     // init map once
     useEffect(() => {
@@ -33,24 +33,16 @@ export function FleetMap() {
         return () => { map.current?.remove(); map.current = null; };
     }, []);
 
-    // poll mock positions (SSE later)
-    useEffect(() => {
-        const load = () => getVehiclePositions().then(setPositions);
-        load();
-        const id = setInterval(load, 5000);
-        return () => clearInterval(id);
-    }, []);
-
     // sync markers
     useEffect(() => {
         if (!map.current) return;
         for (const p of positions) {
             const existing = markers.current[p.vehicleId];
             if (existing) {
-                existing.setLngLat([p.lng, p.lat]);
+                existing.setLngLat([p.position.lng, p.position.lat]);
             } else {
                 markers.current[p.vehicleId] = new maplibregl.Marker({ color: '#4c6ef5' })
-                    .setLngLat([p.lng, p.lat])
+                    .setLngLat([p.position.lng, p.position.lat])
                     .setPopup(new maplibregl.Popup({ offset: 24 }).setText(
                         `${name(mockVehicles, p.vehicleId)} · ${name(mockDrivers, p.driverId)}`,
                     ))
@@ -60,7 +52,7 @@ export function FleetMap() {
     }, [positions]);
 
     const flyTo = (p: VehiclePosition) =>
-        map.current?.flyTo({ center: [p.lng, p.lat], zoom: 14 });
+        map.current?.flyTo({ center: [p.position.lng, p.position.lat], zoom: 14 });
 
     return (
         <Group align="stretch" gap="md" wrap="nowrap" p="md">
